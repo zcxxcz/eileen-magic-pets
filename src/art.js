@@ -6,11 +6,11 @@ export const icons={home:'⌂',wardrobe:'♧',zoo:'♧',nursery:'♧'};
 const star=(x,y,r=12,color='#edc86d')=>`<path d="M ${x} ${y-r} l ${r*.3} ${r*.65} ${r*.7} ${r*.1} -${r*.5} ${r*.5} ${r*.12} ${r*.7} -${r*.62} -${r*.33} -${r*.62} ${r*.33} ${r*.12} -${r*.7} -${r*.5} -${r*.5} ${r*.7} -${r*.1} Z" fill="${color}"/>`;
 export function petArt(p,{mini=false}={}){
  const features=speciesArt(p.species);
- const sp=SPECIES.find(s=>s.id===p.species),c=sp.color,o=p.outfit||{},l=level(p),scale=l===1?.82:l===2?.91:1;
+ const sp=SPECIES.find(s=>s.id===p.species),c=sp.color,o=p.outfit||{},l=level(p),scale=.82+(Math.min(l,5)-1)*.045;
  const item=id=>[...Object.values(ITEMS).flat(),...PRIZES].find(x=>x.id===id);
  const cat=['cat','fox'].includes(sp.id),round=['bear','hamster','guinea'].includes(sp.id),wing=['bird','chick'].includes(sp.id);
  let ears=cat?`<path d="M75 99 L65 39 Q94 43 110 65 M153 66 Q177 41 197 40 L184 102" fill="${c}" stroke="#9a715c" stroke-width="3"/><path d="M78 77 L76 52 99 70 M170 70 L187 52 184 78" fill="#eab0ab"/>`:sp.id==='rabbit'?`<ellipse cx="106" cy="49" rx="18" ry="48" fill="${c}"/><ellipse cx="154" cy="49" rx="18" ry="48" fill="${c}"/><ellipse cx="106" cy="46" rx="8" ry="34" fill="#eebfc2"/><ellipse cx="154" cy="46" rx="8" ry="34" fill="#eebfc2"/>`:sp.id==='dog'?`<ellipse cx="75" cy="103" rx="25" ry="47" transform="rotate(18 75 103)" fill="#a8795c"/><ellipse cx="185" cy="103" rx="25" ry="47" transform="rotate(-18 185 103)" fill="#a8795c"/>`:round?`<circle cx="81" cy="71" r="25" fill="${c}"/><circle cx="179" cy="71" r="25" fill="${c}"/><circle cx="81" cy="71" r="13" fill="#e2b0a2"/><circle cx="179" cy="71" r="13" fill="#e2b0a2"/>`:wing?`<path d="M120 62 Q104 22 129 46 Q142 22 143 63" fill="${c}"/>`:'';
- return `<svg class="pet-art ${mini?'mini':''}" viewBox="0 0 260 285" role="img" aria-label="${sp.label}，${l===1?'宝宝':l===2?'成长中':'成年'}，${Object.values(o).map(id=>item(id)?.name).filter(Boolean).join('、')}"><ellipse cx="130" cy="264" rx="78" ry="12" fill="#957258" opacity=".12"/><g transform="translate(${130*(1-scale)} ${262*(1-scale)}) scale(${scale})">
+ return `<svg class="pet-art ${mini?'mini':''}" viewBox="0 0 260 285" role="img" aria-label="${sp.label}，${l===1?'宝宝':l<5?'成长中':'五级伙伴'}，${Object.values(o).map(id=>item(id)?.name).filter(Boolean).join('、')}"><ellipse cx="130" cy="264" rx="78" ry="12" fill="#957258" opacity=".12"/><g transform="translate(${130*(1-scale)} ${262*(1-scale)}) scale(${scale})">
  ${clothingBackArt(o.top)}
  ${cat?`<path d="M179 227 Q242 217 219 173" fill="none" stroke="${c}" stroke-width="22" stroke-linecap="round"/>`:''}
  <ellipse cx="130" cy="206" rx="54" ry="57" fill="${sp.id==='turtle'?'#789764':c}"/><ellipse cx="107" cy="253" rx="24" ry="13" fill="${features.limbs||c}"/><ellipse cx="156" cy="253" rx="24" ry="13" fill="${features.limbs||c}"/>
@@ -34,7 +34,7 @@ export function petArt(p,{mini=false}={}){
  ${paintArt(o.makeupEar,p.species)}
  ${outfitArt(o.clip)}
  ${o.necklace?outfitArt(o.necklace):l>=2?'<path d="M107 173 L131 181 152 172" fill="none" stroke="#e4b964" stroke-width="6"/>':''}
- ${l===3?`<path d="M104 58 L100 37 117 46 130 26 144 46 161 37 156 58Z" fill="#efcb77" stroke="#d9b263" stroke-width="2"/><circle cx="130" cy="46" r="4" fill="#e398aa"/>`:''}
+ ${l===5?`<path d="M104 58 L100 37 117 46 130 26 144 46 161 37 156 58Z" fill="#efcb77" stroke="#d9b263" stroke-width="2"/><circle cx="130" cy="46" r="4" fill="#e398aa"/>`:''}
  ${themeArt(o.hand)}
  </g></svg>`;
 }

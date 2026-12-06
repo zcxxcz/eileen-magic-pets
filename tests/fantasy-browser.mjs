@@ -36,28 +36,28 @@ try{
  await cat('necklace');assert.equal(await page.locator('[data-equip]').count(),2);
  const beforeNecklaces=cloud.row.state.stars,necklaceTickets=cloud.row.state.tickets;
  await wear('moonlight-necklace');
- await expect(page.locator('.pet-stage [data-outfit="moonlight-necklace"]')).toBeVisible();
+ await expect(page.locator('.pet-stage [data-member="pet"] [data-outfit="moonlight-necklace"]')).toBeVisible();
  assert.equal(cloud.row.state.stars,beforeNecklaces-1);
  await wear('strawberry-necklace');
- await expect(page.locator('.pet-stage [data-outfit="strawberry-necklace"]')).toBeVisible();
+ await expect(page.locator('.pet-stage [data-member="pet"] [data-outfit="strawberry-necklace"]')).toBeVisible();
  assert.equal(cloud.row.state.stars,beforeNecklaces-2);
  assert.equal(cloud.row.state.tickets,necklaceTickets);
  await page.reload();await nav('wardrobe');await cat('necklace');
- await expect(page.locator('.pet-stage [data-outfit="strawberry-necklace"]')).toBeVisible();
+ await expect(page.locator('.pet-stage [data-member="pet"] [data-outfit="strawberry-necklace"]')).toBeVisible();
  await wear('moonlight-necklace');assert.equal(cloud.row.state.stars,beforeNecklaces-2);
  await page.locator('[data-remove="necklace"]').click();await wait();
  assert.equal(cloud.row.state.pets[0].outfit.necklace,undefined);
  assert.equal(cloud.row.state.pets[0].outfit.top,'mint-top');
  console.log('PASS: two separate star redemptions, switching and removing necklaces, cloud reload, other clothes and tickets preserved.');
- for(const category of ['clothes','hand','makeup']){await cat(category);assert.equal(await page.locator('[data-equip]').count(),ITEMS[category].length);for(const item of ITEMS[category]){const beforePoints=cloud.row.state.pets[0].points,beforeTickets=cloud.row.state.tickets;await wear(item.id);const slot=item.kind||category;assert.equal(cloud.row.state.pets[0].outfit[slot],item.id);assert.equal(await page.locator(`.pet-stage [data-outfit="${item.id}"]`).count(),1);assert.equal(cloud.row.state.pets[0].points,beforePoints);assert.equal(cloud.row.state.tickets,beforeTickets);}}
+ for(const category of ['clothes','hand','makeup']){await cat(category);assert.equal(await page.locator('[data-equip]').count(),ITEMS[category].length);for(const item of ITEMS[category]){const beforePoints=cloud.row.state.pets[0].points,beforeTickets=cloud.row.state.tickets;await wear(item.id);const slot=item.kind||category;assert.equal(cloud.row.state.pets[0].outfit[slot],item.id);assert.equal(await page.locator(`.pet-stage [data-member="pet"] [data-outfit="${item.id}"]`).count(),1);assert.equal(cloud.row.state.pets[0].points,beforePoints);assert.equal(cloud.row.state.tickets,beforeTickets);}}
  await cat('makeup');for(const [part,count] of [['face',4],['ear',3],['paw',3],['body',2]]){await page.locator(`[data-paint-part="${part}"]`).click();assert.equal(await page.locator('[data-equip]').count(),count);}await page.locator('[data-paint-part="all"]').click();
  assert.ok(cloud.row.state.pets[0].outfit.makeup&&cloud.row.state.pets[0].outfit.makeupEar&&cloud.row.state.pets[0].outfit.makeupPaw&&cloud.row.state.pets[0].outfit.makeupBody);
  await page.locator('[data-remove="makeupEar"]').click();await wait();assert.equal(cloud.row.state.pets[0].outfit.makeupEar,undefined);assert.ok(cloud.row.state.pets[0].outfit.makeupPaw);await wear('petal-ears');
  await cat('decor');assert.equal(await page.locator('[data-equip]').count(),10);assert.ok(await page.locator('[data-equip="cloud-lamp"]').isDisabled());const tickets=cloud.row.state.tickets;
  for(let n=0;n<PRIZES.length;n++){await page.locator('[data-action="draw"]').click();await page.locator('#wear-prize').waitFor();await page.locator('.close').click();}assert.equal(cloud.row.state.tickets,tickets-PRIZES.length);
  for(const item of PRIZES.filter(i=>i.kind==='decor')){await wear(item.id);assert.equal(await page.locator(`.decoration [data-decor="${item.id}"]`).count(),1);}
- await page.reload();await nav('wardrobe');assert.equal(await page.locator('.pet-stage [data-outfit="petal-ears"]').count(),1);await nav('nursery');assert.equal(await page.locator('[data-species]').count(),16);
- for(const sp of SPECIES.slice(10)){await page.locator(`[data-pet="pet-${SPECIES.indexOf(sp)+1}"]`).click();await nav('wardrobe');await cat('clothes');await wear('bunny-hoodie');await cat('makeup');await wear('aurora-ears');assert.equal(await page.locator(`.pet-stage [data-paint-species="${sp.id}"]`).count(),1);await nav('nursery');}
+ await page.reload();await nav('wardrobe');assert.equal(await page.locator('.pet-stage [data-member="pet"] [data-outfit="petal-ears"]').count(),1);await nav('nursery');assert.equal(await page.locator('[data-species]').count(),16);
+ for(const sp of SPECIES.slice(10)){await page.locator(`[data-pet="pet-${SPECIES.indexOf(sp)+1}"]`).click();await nav('wardrobe');await cat('clothes');await wear('bunny-hoodie');await cat('makeup');await wear('aurora-ears');assert.equal(await page.locator(`.pet-stage [data-member="pet"] [data-paint-species="${sp.id}"]`).count(),1);await nav('nursery');}
  await page.locator('[data-pet="pet-1"]').click();await nav('wardrobe');await cat('clothes');await wear('bunny-hoodie');await cat('hand');await wear('bubble-wand');await cat('makeup');await wear('rainbow-cheeks');await wear('belly-flower');await cat('decor');await wear('cloud-lamp');
  mkdirSync('artifacts',{recursive:true});await page.screenshot({path:'artifacts/fantasy-wardrobe-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});for(const c of ['clothes','hand','makeup','decor']){await cat(c);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}await cat('makeup');await page.screenshot({path:'artifacts/fantasy-wardrobe-mobile.png',fullPage:true});
  const examples=[['cat','兔兔泡泡魔法师','bunny-hoodie','bubble-wand','cloud-lamp','petal-ears'],['panda','口袋里的月光','patchwork-overalls','moon-wand','moon-swing','polka-ears'],['rabbit','晚安星河','star-pajamas','crystal-wand','music-box','aurora-ears'],['koala','青蛙花园派对','frog-cape','flower-wand','teacup-garden','petal-ears'],['penguin','云朵小水手','cloud-sailor-top','ribbon-wand','duck-fountain','polka-ears'],['fawn','向日葵童话','sunflower-bib','comet-wand','tiny-castle','petal-ears']];
