@@ -29,6 +29,21 @@ export const ITEMS = {
  {id:'crystal-wand',name:'水晶雪花魔法棒',cost:1,color:'#a6bfdc'},
  {id:'ribbon-wand',name:'彩带旋风魔法棒',cost:1,color:'#c3a6d1'},
  {id:'comet-wand',name:'流星羽翼魔法棒',cost:1,color:'#e5be7f'}],
+ toy:[
+ {id:"toy-teddy",name:"抱抱小熊",kind:"toy",cost:1,color:"#c7a17e"},
+ {id:"toy-bunny",name:"软软兔玩偶",kind:"toy",cost:1,color:"#e6bdc8"},
+ {id:"toy-ball",name:"彩虹皮球",kind:"toy",cost:1,color:"#a5c9c7"},
+ {id:"toy-kite",name:"星光风筝",kind:"toy",cost:1,color:"#baa9d2"}],
+ hair:[
+ {id:"hair-bob",name:"甜甜短发",kind:"hairStyle",cost:1,style:"bob",color:"#8b594a"},
+ {id:"hair-waves",name:"波浪长发",kind:"hairStyle",cost:1,style:"waves",color:"#d2a05f"},
+ {id:"hair-buns",name:"双丸子发髻",kind:"hairStyle",cost:1,style:"buns",color:"#69555d"},
+ {id:"hair-braid",name:"花环长辫",kind:"hairStyle",cost:1,style:"braid",color:"#b88858"},
+ {id:"hair-honey",name:"蜂蜜金发色",kind:"hairColor",cost:1,color:"#d5a354"},
+ {id:"hair-chocolate",name:"巧克力发色",kind:"hairColor",cost:1,color:"#775143"},
+ {id:"hair-rose",name:"玫瑰粉发色",kind:"hairColor",cost:1,color:"#c77e9f"},
+ {id:"hair-lilac",name:"丁香紫发色",kind:"hairColor",cost:1,color:"#9381b7"},
+ {id:"hair-midnight",name:"星夜蓝发色",kind:"hairColor",cost:1,color:"#526a92"}],
  makeup:[{id:'blush',name:'桃桃腮红',cost:1,color:'#e6a0a5',part:'face'},{id:'stars',name:'星星妆',cost:1,color:'#e9bd61',part:'face'},
  {id:'freckles',name:'小花雀斑妆',cost:1,color:'#d69b8a',part:'face'},
  {id:'rainbow-cheeks',name:'彩虹脸颊妆',cost:1,color:'#d6a0b5',part:'face'},
@@ -60,42 +75,75 @@ export const PRIZES = [
  {id:'music-box',name:'旋转木马音乐盒',kind:'decor'}
 ];
 export function fresh(){return {version:1,pets:[],selected:null,stars:0,tickets:0,lessons:[],owned:['wand'],eggs:1,hatched:0,routes:{out:[[10,72],[33,68],[52,44],[72,48],[90,25]],back:[[90,25],[72,74],[45,79],[26,47],[10,72]]},trip:null};}
-export const level = p => p.points >= 5 ? 3 : p.points >= 2 ? 2 : 1;
+export const level = p => p.points >= 5 ? 5 : Math.min(4,p.points+1);
 export const adult = p => p.points >= 5;
 export const current = s => s.pets.find(p=>p.id===s.selected);
 export function hatch(s,speciesId='cat'){
  if(!s.eggs) throw Error('还没有魔法蛋哦。');
  if(s.pets.some(p=>!adult(p))) throw Error('先陪现在的宝宝长大，再孵化下一只。');
  const sp=SPECIES.find(x=>x.id===speciesId); if(!sp) throw Error('请选择一种小动物。');
- if(!s.hatched && sp.id!=='cat') throw Error('第一只宠物是拿魔法棒的小猫。');
  s.hatched++; const p={id:`pet-${s.hatched}`,species:sp.id,name:sp.name,points:0,generation:s.hatched,location:'home',food:0,eggReady:false,eggProgress:0,outfit:{hand:'wand'}};
  s.pets.push(p);s.selected=p.id;s.eggs--;return p;
 }
-export function lesson(s,title){
+export function lesson(s,title,{subject="math"}={}){
+ if(subject!=="math")throw Error("本次打卡需要完成一节数学课。");
  const p=current(s);if(!p)throw Error('先孵化你的第一只宠物。');
  if(!title.trim())throw Error('写下刚学完的课吧。');
  if(s.lessons.some(l=>l.title===title.trim().slice(0,60)))throw Error('这一课已经领取过奖励；如果是不同课程，请写清课程名称或课次。');
- const wasAdult=adult(p); p.points++; s.stars++;s.tickets++;
- s.lessons.push({id:s.lessons.length+1,title:title.trim().slice(0,60),pet:p.id,date:new Date().toISOString()});
+ const wasAdult=adult(p); p.points++; s.stars++;s.tickets++;s.foodCredits=(s.foodCredits||0)+1;
+ s.lessons.push({id:s.lessons.length+1,title:title.trim().slice(0,60),pet:p.id,date:new Date().toISOString(),subject});
  if(!wasAdult && adult(p))p.eggReady=true;
  else if(wasAdult && !p.eggReady){p.eggProgress++;if(p.eggProgress>=3)p.eggReady=true;}
  return p;
 }
 export function draw(s,rng=Math.random){if(s.tickets<1)throw Error('每学完一课才能获得一次抽奖机会哦。');s.tickets--;const missing=PRIZES.filter(p=>!s.owned.includes(p.id));const pool=missing.length?missing:PRIZES;const prize=pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];if(!s.owned.includes(prize.id))s.owned.push(prize.id);return prize;}
-export function equip(s,category,id){
+export function outfitFor(p,target="pet",create=false){
+ if(!["pet","princess"].includes(target))throw Error("请选择公主或小动物。");
+ if(target==="pet")return p.outfit;
+ if(create)p.princessOutfit??={};
+ return p.princessOutfit||{};
+}
+export function equip(s,category,id,target="pet"){
  const p=current(s);if(!p)throw Error('先孵化一只宠物吧。');
  const item=[...Object.values(ITEMS).flat(),...PRIZES].find(i=>i.id===id);if(!item)throw Error('没有这件装扮。');
+ const hair=item.kind==="hairStyle"||item.kind==="hairColor";
+ if(hair&&target!=="princess")throw Error("只有公主可以更换发型和发色。");
+ if(!["pet","princess"].includes(target))throw Error("请选择公主或小动物。");
  if(!s.owned.includes(id)){if(item.kind==='dress'||item.kind==='decor')throw Error('这件礼物只能通过抽奖获得。');if(s.stars<item.cost)throw Error('星星不够啦，学完一课就能获得一颗。');s.stars-=item.cost;s.owned.push(id);}
- const slot=item.kind||category;p.outfit[slot]=id;
- if(item.coversBottom)delete p.outfit.bottom;
- if(slot==='bottom'&&ITEMS.clothes.find(i=>i.id===p.outfit.top)?.coversBottom)delete p.outfit.top;
- if(slot==='dress'){delete p.outfit.top;delete p.outfit.bottom;}
- if(slot==='top'||slot==='bottom')delete p.outfit.dress;
+ if(hair){p.princessHair??={};p.princessHair[item.kind==="hairStyle"?"style":"color"]=id;return;}
+ const outfit=outfitFor(p,target,true),slot=item.kind||category;outfit[slot]=id;
+ if(item.coversBottom)delete outfit.bottom;
+ if(slot==='bottom'&&ITEMS.clothes.find(i=>i.id===outfit.top)?.coversBottom)delete outfit.top;
+ if(slot==='dress'){delete outfit.top;delete outfit.bottom;}
+ if(slot==='top'||slot==='bottom')delete outfit.dress;
 }
-export const OUTFIT_LABELS={top:'上衣／套装',bottom:'裤子',dress:'裙子',clip:'发卡',bracelet:'手镯',necklace:'项链',hand:'手持物',makeup:'脸部彩绘',makeupEar:'耳侧／头顶彩绘',makeupPaw:'爪爪彩绘',makeupBody:'身体彩绘',decor:'小摆件'};
-export function unequip(s,slot){const p=current(s);if(!p)throw Error('先孵化一只宠物吧。');if(!Object.hasOwn(OUTFIT_LABELS,slot))throw Error('请选择要卸下的装扮。');delete p.outfit[slot];}
+export const OUTFIT_LABELS={top:'上衣／套装',bottom:'裤子',dress:'裙子',clip:'发卡',bracelet:'手镯',necklace:'项链',hand:'手持物',makeup:'脸部彩绘',makeupEar:'耳侧／头顶彩绘',makeupPaw:'爪爪彩绘',makeupBody:'身体彩绘',decor:'小摆件',toy:'玩具'};
+export function unequip(s,slot,target="pet"){const p=current(s);if(!p)throw Error('先孵化一只宠物吧。');if(!Object.hasOwn(OUTFIT_LABELS,slot))throw Error('请选择要卸下的装扮。');delete outfitFor(p,target,true)[slot];}
 export function collect(s){const p=current(s);if(!p||!p.eggReady)throw Error('成年后会有第一颗魔法蛋。');s.eggs++;p.eggReady=false;p.eggProgress=0;}
-export function feed(s){const p=current(s);if(!p||p.location!=='zoo'||s.trip?.pet===p.id)throw Error('等宠物到动物园再喂食吧。');p.food++;}
+export const FOODS=[
+ {id:'apple',name:'香甜苹果',icon:'🍎'},{id:'carrot',name:'脆脆胡萝卜',icon:'🥕'},
+ {id:'berries',name:'彩色莓果',icon:'🍓'},{id:'oats',name:'燕麦点心',icon:'🌾'},
+ {id:'leaves',name:'嫩绿叶子',icon:'🥬'},{id:'cake',name:'魔法小蛋糕',icon:'🧁'}];
+export function feed(s,foodId='carrot'){
+ const p=current(s);if(!p)throw Error('先迎接一组公主和小动物吧。');
+ if(s.trip?.pet===p.id)throw Error('等小伙伴到达以后再喂食吧。');
+ if(!FOODS.some(f=>f.id===foodId))throw Error('请选择一种食物。');
+ if(!(s.foodCredits>0))throw Error('先完成一节数学打卡，就能任选一份食物。');
+ s.foodCredits--;p.food++;p.lastFood=foodId;
+}
+export function randomClothes(s,target='pet',rng=Math.random){
+ const p=current(s);if(!p)throw Error('先迎接一组公主和小动物吧。');
+ const o=outfitFor(p,target,true),key=target==='pet'?'baseStyle':'princessBaseStyle';
+ const old=p[key]||0,n=Math.min(2,Math.max(0,Math.floor(rng()*3)));
+ p[key]=(old+1+n)%4;delete o.top;delete o.bottom;delete o.dress;
+ return p[key];
+}
+export function clearOutfit(s,target='pet'){
+ const p=current(s);if(!p)throw Error('先迎接小伙伴吧。');
+ if(target==='pet')p.outfit={};else if(target==='princess')p.princessOutfit={};else throw Error('请选择公主或小动物。');
+}
+export function resetHair(s,part){const p=current(s);if(!p||!['style','color'].includes(part))throw Error('请选择公主的发型或发色。');if(p.princessHair)delete p.princessHair[part];}
+
 export function saveRoute(s,direction,points){if(!['out','back'].includes(direction)||points.length<2)throw Error('路线需要起点和终点。');const start=direction==='out'?[10,72]:[90,25],end=direction==='out'?[90,25]:[10,72];s.routes[direction]=[start,...points.slice(1,-1).map(([x,y])=>[Math.max(5,Math.min(95,x)),Math.max(8,Math.min(90,y))]),end];}
 export function travel(s,now=Date.now()){const p=current(s);if(!p)throw Error('先孵化一只宠物吧。');if(s.trip)throw Error('先等路上的宠物到达吧。');const direction=p.location==='home'?'out':'back';s.trip={pet:p.id,direction,points:s.routes[direction].map(x=>[...x]),start:now,duration:6000};}
 export function arrive(s,now=Date.now()){if(s.trip&&now>=s.trip.start+s.trip.duration){const p=s.pets.find(p=>p.id===s.trip.pet);if(p)p.location=s.trip.direction==='out'?'zoo':'home';s.trip=null;return true;}return false;}

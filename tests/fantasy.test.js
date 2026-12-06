@@ -31,7 +31,7 @@ test('all themed clothes and hand tools have distinct non-color geometry',()=>{
  assert.equal(new Set(PRIZES.filter(i=>i.kind==='decor').map(i=>decorArt(i.id))).size,10);
 });
 test('all buyable new items charge once and never change growth or tickets',()=>{
- const s=funded();for(const [category,items] of Object.entries(ITEMS))for(const item of items){const before=[s.stars,current(s).points,s.tickets];equip(s,category,item.id);assert.equal(s.stars,before[0]-(item.id==='wand'?0:1));assert.equal(current(s).points,before[1]);assert.equal(s.tickets,before[2]);const stars=s.stars;equip(s,category,item.id);assert.equal(s.stars,stars);assert.deepEqual(validateSave(s),s);}
+ const s=funded();for(const [category,items] of Object.entries(ITEMS))for(const item of items){const before=[s.stars,current(s).points,s.tickets];equip(s,category,item.id,category==='hair'?'princess':'pet');assert.equal(s.stars,before[0]-(item.id==='wand'?0:1));assert.equal(current(s).points,before[1]);assert.equal(s.tickets,before[2]);const stars=s.stars;equip(s,category,item.id,category==='hair'?'princess':'pet');assert.equal(s.stars,stars);assert.deepEqual(validateSave(s),s);}
  for(const prize of PRIZES)assert.throws(()=>equip(s,prize.kind,prize.id),/只能通过抽奖/);
 });
 test('four paint slots layer with clothes and remove independently with save round-trip',()=>{

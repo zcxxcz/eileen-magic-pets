@@ -5,10 +5,11 @@ const check=new Ajv({strict:false}).compile(saveSchema);
 export function validateSave(value){
  const s=structuredClone(value);
  if(!check(s))throw Error('存档格式无效，原进度未修改。');
+ const validOutfit=o=>Object.values(o).every(x=>s.owned.includes(x))&&!(o.dress&&(o.top||o.bottom))&&!(o.bottom&&ITEMS.clothes.find(i=>i.id===o.top)?.coversBottom);
  const ids=new Set(s.pets.map(p=>p.id));
  const valid=ids.size===s.pets.length && s.hatched===s.pets.length &&
   (s.pets.length?ids.has(s.selected):s.selected===null) &&
-  s.pets.every((p,i)=>p.id===`pet-${i+1}`&&p.generation===i+1&&Object.values(p.outfit).every(x=>s.owned.includes(x))&&!(p.outfit.dress&&(p.outfit.top||p.outfit.bottom))&&!(p.outfit.bottom&&ITEMS.clothes.find(i=>i.id===p.outfit.top)?.coversBottom)) &&
+  s.pets.every((p,i)=>p.id===`pet-${i+1}`&&p.generation===i+1&&validOutfit(p.outfit)&&validOutfit(p.princessOutfit||{})&&Object.values(p.princessHair||{}).every(id=>s.owned.includes(id))) &&
   s.lessons.every((l,i)=>l.id===i+1&&ids.has(l.pet)&&Number.isFinite(Date.parse(l.date))) &&
   new Set(s.lessons.map(l=>l.title)).size===s.lessons.length && (!s.trip||ids.has(s.trip.pet));
  if(!valid)throw Error('存档引用关系无效，原进度未修改。');
